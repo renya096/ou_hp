@@ -48,7 +48,7 @@ export default function CleaningContactPage() {
 
             <FormSection step="01" title="清掃の内容">
               <Field label="対象" name="target" required>
-                <ChoiceGroup name="target" options={["店舗・飲食店", "商業施設・オフィス", "民泊・ゲストハウス", "屋外・草刈り・テント", "その他"]} columns={2} />
+                <ChoiceGroup name="target" options={["エアコンクリーニング", "ハウスクリーニング（ご家庭）", "店舗・飲食店", "商業施設・オフィス", "民泊・ゲストハウス", "屋外・草刈り・テント", "その他"]} columns={2} />
               </Field>
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field label="業種" name="industry" hint="例：居酒屋、美容室、不動産管理">

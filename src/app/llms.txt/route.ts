@@ -1,6 +1,7 @@
 import { site, definitions } from "@/content/site";
 import { disasterResponse } from "@/content/works";
 import { mediaCoverage } from "@/content/news";
+import { airconPrices, housePrices, cleaningHours } from "@/content/cleaning";
 import { guardServices } from "@/content/services";
 import { columns } from "@/content/columns";
 import { glossary } from "@/content/glossary";
@@ -34,6 +35,9 @@ export function GET() {
     ...guardServices.map((s) => `  - ${s.name}: ${site.url}${s.path} — ${s.short}`),
     `- 身辺警護・ボディガード（4号警備）: ${definitions.protection} ${site.url}/protection`,
     `- 清掃（OUクリーンサービス）: ${definitions.cleaning} ${site.url}/cleaning`,
+    `  - エアコンクリーニング料金（税込）: ${airconPrices.rows.map((r) => `${r.name} ${r.price.toLocaleString("ja-JP")}円（${r.time}）`).join("、")} ${site.url}/cleaning/aircon`,
+    `  - ハウスクリーニング料金（税込）: ${housePrices.rows.map((r) => `${r.name} ${r.price.toLocaleString("ja-JP")}円${r.priceSuffix ?? ""}（${r.time}）`).join("、")} ${site.url}/cleaning/house`,
+    `  - 清掃の営業時間 ${cleaningHours.office}、お問い合わせ受付 ${cleaningHours.reception}（LINE・フォーム）。${cleaningHours.work}`,
     `- 料金の考え方: ${definitions.pricing} ${site.url}/pricing`,
     "",
     "## よく聞かれること（要約）",

@@ -24,6 +24,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     stat("/protection/contact", 0.5),
     stat("/en/bodyguard", 0.7),
     stat("/cleaning", 0.8),
+    stat("/cleaning/aircon", 0.8),
+    stat("/cleaning/house", 0.8),
     stat("/cleaning/store", 0.7),
     stat("/cleaning/minpaku", 0.7),
     stat("/cleaning/outdoor", 0.7),

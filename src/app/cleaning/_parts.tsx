@@ -4,7 +4,7 @@ import { PageHero, Breadcrumbs, FeatureCard, CardGrid, Steps, Faq, ContactBand }
 import { Icon } from "@/components/ui/Icon";
 import { JsonLd, serviceJsonLd, faqJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { site } from "@/content/site";
-import { cleaningSegments, cleaningFlow, cleaningPricingNote, type CleaningSegment } from "@/content/cleaning";
+import { cleaningSegments, cleaningFlow, cleaningPricingNote, cleaningHours, yen, type CleaningSegment, type PriceTable as PriceTableData } from "@/content/cleaning";
 
 /** 写真が入るまでの枠。何を撮るかをキャプションに書く。 */
 export function PhotoFrame({ caption, ratio = "aspect-[16/9]" }: { caption: string; ratio?: string }) {
@@ -15,6 +15,180 @@ export function PhotoFrame({ caption, ratio = "aspect-[16/9]" }: { caption: stri
       </div>
       <figcaption className="px-3 py-2 text-[12.5px] text-muted">{caption}</figcaption>
     </figure>
+  );
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+ * 入口カード（お客様の立場から探す）
+ * 設計意図：
+ * - 「個人のお客様」「店舗・施設・オーナーの方」の2群に分け、自分の列をすぐ見つけられるようにする
+ * - カードの第一情報を「料金の起点」と「作業時間」にする（見積の不安を先に消す＝クリックの理由をつくる）
+ * - カード全体をリンクにし、CTAは「料金を見る」と明示。写真枠は用意でき次第 image で差し替え
+ * ───────────────────────────────────────────────────────────── */
+export function SegmentCard({ s, priority = false }: { s: CleaningSegment; priority?: boolean }) {
+  return (
+    <Link
+      href={s.path}
+      className="group relative flex h-full flex-col overflow-hidden rounded-sm border border-line bg-card transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.25)] motion-reduce:hover:translate-y-0"
+    >
+      {/* 写真枠（写真が入るまではピクトのタイル） */}
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface">
+        {s.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={s.image} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" loading={priority ? "eager" : "lazy"} />
+        ) : (
+          <div className="grid h-full w-full place-items-center">
+            <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent"><Icon name={s.icon} size={34} /></span>
+          </div>
+        )}
+        {s.badge && <span className="absolute left-3 top-3 rounded-sm bg-bg/95 px-2 py-1 text-[11.5px] font-bold text-accent">{s.badge}</span>}
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="text-[18px] font-bold leading-snug text-heading">{s.name}</h3>
+        <p className="mt-1.5 text-[13.5px] leading-[1.7] text-muted">{s.cardText ?? s.description.split("。")[0] + "。"}</p>
+        <dl className="mt-4 grid grid-cols-2 gap-2 text-[12.5px]">
+          {s.priceFrom && <div className="rounded-sm bg-surface px-3 py-2"><dt className="text-muted">料金</dt><dd className="num mt-0.5 text-[15px] font-bold text-heading">{s.priceFrom}</dd></div>}
+          {s.timeFrom && <div className="rounded-sm bg-surface px-3 py-2"><dt className="text-muted">作業時間</dt><dd className="num mt-0.5 text-[13.5px] font-bold text-heading">{s.timeFrom}</dd></div>}
+        </dl>
+        <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-bold text-action">{s.priceTable ? "料金表を見る" : "詳しく見る"} <Icon name="arrow" size={16} className="transition-transform group-hover:translate-x-0.5" /></span>
+      </div>
+    </Link>
+  );
+}
+
+export function SegmentGroups() {
+  const home = cleaningSegments.filter((s) => s.group === "home");
+  const business = cleaningSegments.filter((s) => s.group === "business");
+  return (
+    <div className="grid gap-10">
+      <div>
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-[17px] font-bold text-heading"><span className="num mr-2 text-[12px] font-semibold tracking-wider text-accent">01</span>ご家庭の方</h3>
+          <p className="text-[13px] text-muted">料金表あり。写真を送れば当日中にお見積り</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {home.map((s, i) => <SegmentCard key={s.slug} s={s} priority={i === 0} />)}
+          <a href={site.line.business} className="group flex h-full flex-col justify-between rounded-sm border border-accent bg-accent-soft p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-12px_rgba(0,0,0,0.25)] motion-reduce:hover:translate-y-0">
+            <div>
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-bg text-accent"><Icon name="camera" size={24} /></span>
+              <h3 className="mt-4 text-[18px] font-bold leading-snug text-heading">どれか迷ったら、写真を送ってください</h3>
+              <p className="mt-1.5 text-[13.5px] leading-[1.7] text-ink">エアコンもキッチンもまとめて、気になる場所の写真を数枚。営業時間内は原則30分以内に返信し、当日中に金額と所要時間をお伝えします。見積は無料、しつこい営業はしません。</p>
+            </div>
+            <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-bold text-action"><Icon name="line" size={18} />LINEで写真を送る <Icon name="arrow" size={16} className="transition-transform group-hover:translate-x-0.5" /></span>
+          </a>
+        </div>
+      </div>
+      <div>
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h3 className="text-[17px] font-bold text-heading"><span className="num mr-2 text-[12px] font-semibold tracking-wider text-accent">02</span>店舗・施設・オーナーの方</h3>
+          <p className="text-[13px] text-muted">面積・頻度・時間帯でお見積り。深夜・早朝の作業に対応</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {business.map((s) => <SegmentCard key={s.slug} s={s} />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 料金表（税込・作業時間つき）。スマホでは横スクロールではなく、行をカード状に積む */
+export function PriceTable({ table, compact = false }: { table: PriceTableData; compact?: boolean }) {
+  const hasSecond = table.rows.some((r) => r.second);
+  return (
+    <div>
+      {!compact && table.lead && <p className="mb-4 max-w-[70ch] text-[14px] leading-[1.8] text-muted">{table.lead}</p>}
+      {/* PC：表 */}
+      <div className="hidden overflow-hidden rounded-sm border border-line sm:block">
+        <table className="w-full border-collapse text-left text-[14.5px]">
+          <caption className="sr-only">{table.title}</caption>
+          <thead className="bg-surface text-[12.5px] text-muted">
+            <tr>
+              <th scope="col" className="px-4 py-3 font-semibold">メニュー</th>
+              <th scope="col" className="whitespace-nowrap px-4 py-3 text-right font-semibold">料金（税込）</th>
+              {hasSecond && <th scope="col" className="whitespace-nowrap px-4 py-3 text-right font-semibold">2台目以降</th>}
+              <th scope="col" className="whitespace-nowrap px-4 py-3 font-semibold">作業時間の目安</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line bg-bg">
+            {table.rows.map((r) => (
+              <tr key={r.name} className="align-top">
+                <th scope="row" className="px-4 py-3.5 font-bold text-heading">{r.name}{r.note && <span className="mt-0.5 block text-[12.5px] font-normal text-muted">{r.note}</span>}</th>
+                <td className="num whitespace-nowrap px-4 py-3.5 text-right text-[17px] font-bold text-heading">{yen(r.price)}{r.priceSuffix && <span className="text-[12px] font-normal text-muted">{r.priceSuffix}</span>}</td>
+                {hasSecond && <td className="num whitespace-nowrap px-4 py-3.5 text-right text-[15px] text-ink">{r.second ? yen(r.second) : "—"}</td>}
+                <td className="num whitespace-nowrap px-4 py-3.5 text-ink">{r.time}{r.staff && <span className="ml-1.5 text-[12px] text-muted">{r.staff}</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {/* スマホ：行カード */}
+      <ul className="grid gap-2 sm:hidden">
+        {table.rows.map((r) => (
+          <li key={r.name} className="rounded-sm border border-line bg-bg p-4">
+            <p className="text-[15px] font-bold text-heading">{r.name}</p>
+            {r.note && <p className="mt-0.5 text-[12.5px] text-muted">{r.note}</p>}
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span className="num text-[19px] font-bold text-heading">{yen(r.price)}{r.priceSuffix && <span className="text-[12px] font-normal text-muted">{r.priceSuffix}</span>}</span>
+              {r.second && <span className="num text-[12.5px] text-muted">2台目以降 {yen(r.second)}</span>}
+            </div>
+            <p className="num mt-1 text-[12.5px] text-muted"><Icon name="clock" size={13} className="mr-1 inline-block align-[-2px] text-accent" />{r.time}{r.staff && `・${r.staff}`}</p>
+          </li>
+        ))}
+      </ul>
+      {!compact && table.notes.length > 0 && (
+        <ul className="mt-3 grid gap-1 text-[12.5px] leading-[1.7] text-muted">
+          {table.notes.map((n) => <li key={n}>※ {n}</li>)}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** 営業時間・受付（清掃） */
+export function CleaningHours({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return <p className="num text-[12.5px] text-muted">営業時間 {cleaningHours.office}（{cleaningHours.officeNote}）／お問い合わせ受付 {cleaningHours.reception}（LINE・フォーム）。{cleaningHours.work}。</p>;
+  }
+  return (
+    <dl className="grid gap-3 rounded-sm border border-line bg-bg p-5 text-[14px] sm:grid-cols-3">
+      <div><dt className="text-[12.5px] text-muted">営業時間</dt><dd className="num mt-0.5 text-[17px] font-bold text-heading">{cleaningHours.office}</dd><dd className="text-[12.5px] text-muted">{cleaningHours.officeNote}</dd></div>
+      <div><dt className="text-[12.5px] text-muted">お問い合わせ受付</dt><dd className="num mt-0.5 text-[17px] font-bold text-heading">{cleaningHours.reception}</dd><dd className="text-[12.5px] text-muted">LINE・フォーム。営業時間外は翌営業時間に返信</dd></div>
+      <div><dt className="text-[12.5px] text-muted">作業時間帯</dt><dd className="mt-0.5 text-[15px] font-bold text-heading">深夜・早朝・土日祝も対応</dd><dd className="text-[12.5px] text-muted">店舗は閉店後、ご家庭は日中が中心</dd></div>
+    </dl>
+  );
+}
+
+/** 写真で見積（家庭向けの主CTA） */
+export function PhotoQuoteBand({ what }: { what: string }) {
+  return (
+    <div className="grid gap-5 rounded-sm border border-accent bg-bg p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
+      <div>
+        <p className="flex items-center gap-2 text-[17px] font-bold text-heading"><Icon name="camera" size={20} className="text-accent" />写真を送るだけで、当日中にお見積り</p>
+        <p className="mt-1.5 text-[14px] leading-[1.8] text-muted">{what}の写真を数枚、LINEで送ってください。営業時間内なら原則30分以内に一次回答し、当日中に金額と所要時間をお伝えします。現地での見積も無料です。</p>
+      </div>
+      <div className="grid gap-2 sm:min-w-[220px]">
+        <Button href={site.line.business} size="lg"><Icon name="line" size={20} />LINEで写真を送る</Button>
+        <Button href="/cleaning/contact" variant="secondary">フォームで依頼</Button>
+      </div>
+    </div>
+  );
+}
+
+/** 採用への導線（清掃スタッフ） */
+export function CleaningRecruitBand() {
+  return (
+    <div className="grid gap-5 rounded-sm border border-line bg-bg p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-7">
+      <div>
+        <p className="num text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">Recruit</p>
+        <h3 className="mt-1 text-[20px] font-bold text-heading">清掃スタッフ募集｜日当9,000円〜・直行直帰・日払い申請OK</h3>
+        <p className="mt-1.5 max-w-[60ch] text-[14px] leading-[1.8] text-muted">店舗・民泊・ご家庭の清掃を、1日2〜3時間の短時間から。出退勤・シフト・日払い申請はLINEで完結。未経験は先輩との同行研修から始めます。</p>
+      </div>
+      <div className="grid gap-2 sm:min-w-[220px]">
+        <Button href="/recruit/cleaning" size="lg">募集要項を見る <Icon name="arrow" size={18} /></Button>
+        <Button href={site.line.recruit} variant="secondary"><Icon name="line" size={18} />LINEで話を聞く</Button>
+      </div>
+    </div>
   );
 }
 
@@ -44,7 +218,7 @@ export function CleaningContactBand({ title, lead }: { title: string; lead: stri
       formLabel="無料で現地確認を依頼"
       lineHref={site.line.business}
       lineLabel="LINEで写真を送って相談"
-      note={<>清掃のメール窓口：<a href={`mailto:${site.email.cleaning}`} className="num underline underline-offset-4">{site.email.cleaning}</a></>}
+      note={<>営業時間 {cleaningHours.office}／お問い合わせ受付 24時間（LINE・フォーム）。清掃のメール窓口：<a href={`mailto:${site.email.cleaning}`} className="num underline underline-offset-4">{site.email.cleaning}</a></>}
     />
   );
 }
@@ -56,6 +230,22 @@ export function CleaningSegmentPage({ s }: { s: CleaningSegment }) {
   const service = {
     ...serviceJsonLd({ path: s.path, name: `${s.name}（OUクリーンサービス）`, serviceType: s.serviceType, description: s.lead, audience: s.audience, relatedTo: "/cleaning" }),
     availableChannel: { "@type": "ServiceChannel", serviceUrl: `${site.url}/cleaning/contact`, servicePhone: { "@type": "ContactPoint", telephone: `+81-${site.tel.slice(1)}` }, availableLanguage: ["ja"] },
+    ...(s.priceTable
+      ? {
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: s.priceTable.title,
+            itemListElement: s.priceTable.rows.map((r) => ({
+              "@type": "Offer",
+              name: r.name,
+              price: r.price,
+              priceCurrency: "JPY",
+              priceSpecification: { "@type": "UnitPriceSpecification", price: r.price, priceCurrency: "JPY", valueAddedTaxIncluded: true },
+              description: [r.note, `作業時間の目安 ${r.time}`].filter(Boolean).join("。"),
+            })),
+          },
+        }
+      : {}),
   };
 
   return (
@@ -66,10 +256,10 @@ export function CleaningSegmentPage({ s }: { s: CleaningSegment }) {
         eyebrow="OU Clean Service"
         title={s.h1}
         lead={s.lead}
-        chips={[site.area.cleaning, "深夜・早朝の作業に対応", "完了報告は写真で", "損害賠償保険加入", "お見積り無料"]}
+        chips={s.priceTable ? [`${s.priceFrom ?? ""}（税込）`, `作業時間 ${s.timeFrom ?? ""}`, "写真で当日中に見積", "出張費無料エリアあり", "身元確認済みスタッフ"] : [site.area.cleaning, "深夜・早朝の作業に対応", "完了報告は写真で", "損害賠償保険加入", "お見積り無料"]}
       >
         <div className="flex flex-wrap gap-3">
-          <Button href={site.line.business} size="lg"><Icon name="line" size={20} />LINEで写真を送って概算見積</Button>
+          <Button href={site.line.business} size="lg"><Icon name="line" size={20} />{s.priceTable ? "LINEで写真を送って見積" : "LINEで写真を送って概算見積"}</Button>
           <Button href="/cleaning/contact" variant="secondary" size="lg"><Icon name="doc" size={20} />現地確認を依頼</Button>
         </div>
       </PageHero>
@@ -114,9 +304,16 @@ export function CleaningSegmentPage({ s }: { s: CleaningSegment }) {
         </CardGrid>
       </Section>
 
-      <Section eyebrow="Pricing" title="料金の考え方">
-        <CleaningPricing />
-      </Section>
+      {s.priceTable ? (
+        <Section eyebrow="Pricing" title={s.priceTable.title} lead="税込の総額です。作業時間の目安もあわせてご覧ください。">
+          <PriceTable table={s.priceTable} />
+          <div className="mt-6"><PhotoQuoteBand what={s.group === "home" ? "気になる場所" : "現場"} /></div>
+        </Section>
+      ) : (
+        <Section eyebrow="Pricing" title="料金の考え方">
+          <CleaningPricing />
+        </Section>
+      )}
 
       <Section tone="surface" eyebrow="Flow" title="ご依頼の流れ" lead="LINEで写真を送っていただくのが最短です。現地確認・お見積りは無料です。">
         <Steps items={cleaningFlow} />

@@ -15,6 +15,8 @@ export const recruitFacts = {
   trainingHours: 20,
   casualInterview: ["私服OK", "履歴書不要", "30分", "オンライン可"],
   minimumWageKumamoto: "1,034円",
+  cleaningDailyWageLabel: "日当9,000円〜",
+  cleaningDailyWageNote: "1日の作業（複数現場を含む）に対する日当。短時間のみの日は作業時間に応じて按分。深夜帯は法定の割増",
   stance: "熊本でいちばん、隊員に正直な会社でありたい。",
   stanceBody: "条件も、現場も、大変さも隠しません。合うか合わないかは、正直な情報を見てから決めてほしいからです。",
 } as const;
@@ -93,7 +95,7 @@ export const recruitTopFaq = [recruitFaq[1], recruitFaq[2], recruitFaq[3], recru
 /** 3職種 */
 export const jobs: Array<{ icon: IconName; title: string; body: string; href: string; tags: string[] }> = [
   { icon: "baton", title: "警備スタッフ（交通誘導・雑踏）", body: "工事現場・道路・イベントで車両と歩行者を誘導する仕事。未経験から始める人がほとんどです。", href: "/recruit/security", tags: [recruitFacts.dailyWageLabel, "日払い", "直行直帰", "社会保険"] },
-  { icon: "broom", title: "清掃スタッフ", body: "店舗・民泊・施設の清掃。短時間・週3日〜・Wワーク・主婦主夫・学生の方に。", href: "/recruit/cleaning", tags: ["短時間OK", "週3日〜", "日払い", "同行研修"] },
+  { icon: "broom", title: "清掃スタッフ", body: "日当9,000円〜。店舗・民泊・ご家庭の清掃（エアコン・ハウスクリーニング含む）。短時間・週3日〜・Wワーク・主婦主夫・学生の方に。", href: "/recruit/cleaning", tags: ["短時間OK", "週3日〜", "日払い", "同行研修"] },
   { icon: "earpiece", title: "警護員（身辺警護）", body: "身辺警護業務の次期メンバーを若干名。自衛隊・警察・格闘技・警備の経験者歓迎。", href: "/recruit/bodyguard", tags: ["若干名", "経験者歓迎", "選抜制"] },
 ];
 
@@ -121,7 +123,7 @@ export const cleaningRequirements: Array<{ term: string; desc: string }> = [
   { term: "雇用形態", desc: "アルバイト・パート（正社員登用あり）" },
   { term: "仕事内容と変更の範囲", desc: "店舗・飲食店・オフィス・商業施設・民泊の清掃、草刈り・テント設営などの屋外作業。会社の定める業務（警備業務への職種転換を含む。18歳以上・新任教育の受講が条件）への変更あり。" },
   { term: "就業場所と変更の範囲", desc: "熊本市および近郊の各現場（直行直帰）。会社の定める他の現場への変更あり。" },
-  { term: "給与", desc: `時給制。金額は面談時に提示します（熊本県最低賃金${recruitFacts.minimumWageKumamoto}以上）。深夜帯は法定の割増。` },
+  { term: "給与", desc: `${recruitFacts.cleaningDailyWageLabel}。${recruitFacts.cleaningDailyWageNote}。経験・担当現場により昇給あり。詳細条件は面談時に提示し、求人媒体の掲載内容と一致させています。` },
   { term: "日払い", desc: "LINEから申請 → 当日中に振込。振込手数料は本人負担。" },
   { term: "勤務時間", desc: "1日2〜3時間の短時間から。閉店後（22時以降）・開店前（6〜9時）・日中など、現場により異なります。週3日〜を目安に相談可。" },
   { term: "休日", desc: "シフト制。1か月分のシフトをLINEで提出し、希望を優先して組みます（4日前まで変更可。それ以降は会社に電話で変更）。" },

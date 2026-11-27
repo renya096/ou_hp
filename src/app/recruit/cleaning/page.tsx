@@ -9,8 +9,8 @@ import { recruitFacts, cleaningRequirements } from "@/content/recruit";
 import { RecruitContactBand, CasualInterview } from "../_parts";
 
 const path = "/recruit/cleaning";
-const title = "清掃スタッフ募集｜短時間・週3日〜・日払い｜熊本市";
-const description = "熊本市の清掃スタッフ募集。店舗・民泊・施設の清掃を1日2〜3時間の短時間から、週3日〜。Wワーク・主婦主夫・学生歓迎。LINEで出退勤、日払い申請あり、同行研修・OJTで未経験から。時給は面談時に提示（熊本県最低賃金以上）。";
+const title = "清掃スタッフ募集｜日当9,000円〜・短時間・週3日〜・日払い｜熊本市";
+const description = "熊本市の清掃スタッフ募集。日当9,000円〜。店舗・民泊・ご家庭（エアコン・ハウスクリーニング）の清掃を短時間から、週3日〜。Wワーク・主婦主夫・学生歓迎。LINEで出退勤、日払い申請あり、同行研修・OJTで未経験から。時給は面談時に提示（熊本県最低賃金以上）。";
 
 export const metadata: Metadata = {
   title,
@@ -44,7 +44,7 @@ const flow = [
 ];
 
 const faq = [
-  { q: "時給はいくらですか？", a: `面談時に提示します（熊本県最低賃金${recruitFacts.minimumWageKumamoto}以上）。現場・時間帯（深夜は法定の割増）で異なるため、ページでは金額を書いていません。` },
+  { q: "給与はいくらですか？", a: `${recruitFacts.cleaningDailyWageLabel}です。${recruitFacts.cleaningDailyWageNote}。LINEからの日払い申請（当日中に振込・振込手数料は本人負担）は警備スタッフと同じ仕組みです。詳しい条件はカジュアル面談でお伝えします。` },
   { q: "清掃の経験がありません。", a: "問題ありません。先輩との同行研修とOJTで、道具の使い方と手順を現場で覚えます。手順書と写真報告があるので、「どこまでやればいいか」で迷いません。" },
   { q: "日払いはありますか？", a: "はい。警備スタッフと同じく、LINEから申請すれば当日中に振込（振込手数料は本人負担）。" },
   { q: "シフトはどうやって出しますか？", a: "LINEから1か月分のシフトを提出します。提出後も4日前までならLINEで変更できます。それより直前は会社に電話で連絡してください。" },
@@ -94,9 +94,16 @@ export default function RecruitCleaningPage() {
       </Section>
 
       <Section tone="surface" eyebrow="Pay" title="給与について">
-        <Note title="時給は面談時に提示します">
-          現場・時間帯によって異なるため、このページでは金額を書いていません。熊本県の最低賃金（{recruitFacts.minimumWageKumamoto}）以上で、深夜帯（22時〜5時）は法定の割増がつきます。LINEからの日払い申請（当日中に振込・振込手数料は本人負担）は警備スタッフと同じ仕組みです。
-        </Note>
+        <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+          <div className="rounded-sm border border-accent bg-bg p-6">
+            <p className="num text-[12px] font-semibold uppercase tracking-[0.12em] text-accent">Pay</p>
+            <p className="num mt-1 text-[32px] font-bold leading-none text-heading">{recruitFacts.cleaningDailyWageLabel}</p>
+            <p className="mt-3 text-[14px] leading-[1.8] text-ink">{recruitFacts.cleaningDailyWageNote}。経験・担当現場により昇給があります。</p>
+          </div>
+          <Note title="日払い・支払いの仕組み">
+            LINEからの日払い申請（当日中に振込・振込手数料は本人負担）は警備スタッフと同じ仕組みです。申請しない日は所定の給与日にまとめて支払います。詳しい条件はカジュアル面談でお伝えし、求人媒体の掲載内容と一致させています。
+          </Note>
+        </div>
       </Section>
 
       <Section eyebrow="FAQ" title="よくあるご質問（清掃スタッフ）">

@@ -7,7 +7,7 @@ import type { ComponentProps } from "react";
 export type IconName =
   | "cone" | "baton" | "road" | "crowd" | "earpiece" | "broom" | "home" | "grass"
   | "phone" | "line" | "mail" | "arrow" | "check" | "clock" | "pin" | "doc" | "shield-off"
-  | "plus" | "menu" | "close" | "external" | "users" | "calendar" | "report" | "wallet" | "car" | "globe";
+  | "plus" | "menu" | "close" | "external" | "users" | "calendar" | "report" | "wallet" | "car" | "globe" | "aircon" | "camera" | "yen";
 
 const paths: Record<IconName, React.ReactNode> = {
   cone: <><path d="M9 4h6l4 15H5L9 4Z" /><path d="M7.5 12h9" /><path d="M3 19h18" /></>,
@@ -37,6 +37,9 @@ const paths: Record<IconName, React.ReactNode> = {
   wallet: <><rect x="3" y="7" width="18" height="12" rx="1.5" /><path d="M3 10h18" /><path d="M16 14.5h2" /></>,
   car: <><path d="M4 15v-3l2-5h12l2 5v3" /><path d="M3 15h18v3H3Z" /><circle cx="7.5" cy="18" r="1.5" /><circle cx="16.5" cy="18" r="1.5" /></>,
   globe: <><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17" /></>,
+  aircon: <><rect x="3" y="5" width="18" height="8" rx="1.5" /><path d="M6 10h12" /><path d="M7 16c1 1 2 1 3 0s2-1 3 0 2 1 3 0" /><path d="M8 19.5c1 1 2 1 3 0s2-1 3 0" /></>,
+  camera: <><path d="M4 8h3l1.5-2h7L17 8h3v11H4Z" /><circle cx="12" cy="13" r="3" /></>,
+  yen: <><path d="M7 4l5 7 5-7" /><path d="M12 11v9" /><path d="M8 13h8M8 16.5h8" /></>,
 };
 
 export function Icon({ name, size = 24, className = "", ...rest }: { name: IconName; size?: number; className?: string } & ComponentProps<"svg">) {

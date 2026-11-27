@@ -45,7 +45,7 @@ export default function RecruitPage() {
             <p className="text-[12.5px] font-semibold text-muted">日給（警備・交通誘導）</p>
             <p className="num mt-1 text-[34px] font-semibold leading-none text-heading sm:text-[44px]">{recruitFacts.dailyWageMin.toLocaleString()}<span className="mx-1 text-[20px] text-muted">〜</span>{recruitFacts.dailyWageMax.toLocaleString()}<span className="ml-1 text-[16px] font-medium text-muted">円</span></p>
           </div>
-          <p className="max-w-[56ch] text-[13.5px] leading-[1.8] text-muted">{recruitFacts.dailyWageNote}。詳しい条件はカジュアル面談でお伝えします。清掃スタッフは時給制（熊本県最低賃金{recruitFacts.minimumWageKumamoto}以上）、警護員は経験・資格をふまえて個別に提示します。</p>
+          <p className="max-w-[56ch] text-[13.5px] leading-[1.8] text-muted">{recruitFacts.dailyWageNote}。詳しい条件はカジュアル面談でお伝えします。清掃スタッフは{recruitFacts.cleaningDailyWageLabel}、警護員は経験・資格をふまえて個別に提示します。</p>
         </div>
         <StatTiles items={[
           { value: 0, suffix: "日待ち", label: "日払い：当日中に振込", note: "LINEで申請・振込手数料は本人負担" },

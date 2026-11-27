@@ -5,12 +5,12 @@ import { PageHero, Breadcrumbs, FeatureCard, CardGrid, Steps, Faq } from "@/comp
 import { Icon } from "@/components/ui/Icon";
 import { JsonLd, serviceJsonLd, faqJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { site, definitions } from "@/content/site";
-import { cleaningMenus, cleaningStrengths, cleaningFlow, cleaningFaq, cleaningSegments } from "@/content/cleaning";
-import { CleaningPricing, CleaningContactBand } from "./_parts";
+import { cleaningMenus, cleaningStrengths, cleaningFlow, cleaningFaq, airconPrices, housePrices, storePrices } from "@/content/cleaning";
+import { CleaningContactBand, SegmentGroups, PriceTable, CleaningHours, PhotoQuoteBand, CleaningRecruitBand } from "./_parts";
 
 const path = "/cleaning";
-const title = "OUクリーンサービス｜店舗・民泊・施設の清掃｜熊本市";
-const description = "熊本市の飲食店・店舗・オフィス・ショッピングセンターの日常清掃と定期清掃、民泊のチェックアウト清掃、草刈り・テント設営まで。深夜・早朝対応、身元確認済みスタッフ、写真報告。LINEで写真を送るだけで概算見積。";
+const title = "OUクリーンサービス｜エアコン・ハウスクリーニング・店舗清掃｜熊本市";
+const description = "熊本市・近郊のエアコンクリーニング（1台8,000円〜）、ハウスクリーニング（キッチン・換気扇・浴室・洗面台・トイレ）、飲食店・店舗・オフィスの清掃、民泊のチェックアウト清掃、草刈り・テント設営。料金表と作業時間を公開。LINEで写真を送れば当日中に見積。深夜・早朝対応、身元確認済みスタッフ。";
 
 export const metadata: Metadata = {
   title,
@@ -42,19 +42,18 @@ export default function CleaningPage() {
         eyebrow="OU Clean Service"
         title="OUクリーンサービス"
         lead={definitions.cleaning}
-        chips={[site.area.cleaning, "深夜・早朝の作業に対応", "スタッフは身元確認・誓約書・研修済み", "完了報告は写真で", "損害賠償保険加入"]}
+        chips={["料金表・作業時間を公開", "写真で当日中に見積", "エアコン1台 8,000円〜（税込）", "深夜・早朝の作業に対応", "身元確認済みスタッフ", "損害賠償保険加入"]}
       >
         <div className="flex flex-wrap gap-3">
-          <Button href={site.line.business} size="lg"><Icon name="line" size={20} />LINEで写真を送って概算見積</Button>
-          <Button href="/cleaning/contact" variant="secondary" size="lg"><Icon name="doc" size={20} />現地確認を依頼</Button>
+          <Button href={site.line.business} size="lg"><Icon name="line" size={20} />LINEで写真を送って見積</Button>
+          <Button href="/cleaning/contact" variant="secondary" size="lg"><Icon name="doc" size={20} />フォームで依頼</Button>
         </div>
+        <div className="mt-5 max-w-[720px]"><CleaningHours /></div>
       </PageHero>
 
       {/* 対象別の入口 */}
-      <Section eyebrow="For you" title="お客様の立場から探す" lead="店舗・民泊・屋外の3つの入口を用意しました。該当しない場合も、下のメニュー一覧からご覧ください。">
-        <CardGrid cols={3}>
-          {cleaningSegments.map((s) => <FeatureCard key={s.slug} icon={s.icon} title={s.name} body={s.description.split("。")[0] + "。"} href={s.path} />)}
-        </CardGrid>
+      <Section eyebrow="For you" title="お客様の立場から探す" lead="ご家庭の方と、店舗・施設・オーナーの方で入口を分けました。カードの料金は税込の起点です。該当しない場合も、下のメニュー一覧からご覧ください。">
+        <SegmentGroups />
       </Section>
 
       {/* メニュー */}
@@ -97,8 +96,23 @@ export default function CleaningPage() {
       </Section>
 
       {/* 料金 */}
-      <Section tone="surface" eyebrow="Pricing" title="料金の考え方" lead="目安の金額は掲載していません。面積・頻度・時間帯で算定し、追加料金が発生しうる条件は事前にお伝えします。">
-        <CleaningPricing />
+      <Section tone="surface" eyebrow="Pricing" title="料金表（税込）と作業時間の目安" lead="エアコン・ハウスクリーニングは定額です。店舗・民泊・屋外は面積・頻度・時間帯でお見積りし、代表的な目安を載せています。いずれも作業後の追加請求はしません。">
+        <div className="grid gap-10">
+          <div>
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[18px] font-bold text-heading">エアコンクリーニング</h3><Link href="/cleaning/aircon" className="inline-flex items-center gap-1 text-[13.5px] font-bold text-action">詳細・オプション <Icon name="arrow" size={15} /></Link></div>
+            <PriceTable table={airconPrices} compact />
+          </div>
+          <div>
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[18px] font-bold text-heading">ハウスクリーニング</h3><Link href="/cleaning/house" className="inline-flex items-center gap-1 text-[13.5px] font-bold text-action">詳細・セット割 <Icon name="arrow" size={15} /></Link></div>
+            <PriceTable table={housePrices} compact />
+          </div>
+          <div>
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2"><h3 className="text-[18px] font-bold text-heading">店舗・オフィスの清掃（目安）</h3><Link href="/cleaning/store" className="inline-flex items-center gap-1 text-[13.5px] font-bold text-action">店舗の清掃について <Icon name="arrow" size={15} /></Link></div>
+            <PriceTable table={storePrices} compact />
+          </div>
+          <p className="text-[12.5px] leading-[1.7] text-muted">※ 出張費無料エリア（熊本市・合志市・菊陽町・大津町・益城町・嘉島町・宇土市・宇城市・玉名市・山鹿市・菊池市・御船町）以外はご相談ください。エレベーターのない3階以上は1階につき1,000円、駐車場がない場合はコインパーキング実費を加算します。深夜帯（22時〜5時）の作業、通常以上の汚れは見積時に事前にお伝えします。</p>
+          <PhotoQuoteBand what="気になる場所やエアコンの型番" />
+        </div>
       </Section>
 
       {/* 流れ */}
@@ -117,12 +131,16 @@ export default function CleaningPage() {
         </div>
       </Section>
 
-      <Section eyebrow="FAQ" title="よくあるご質問">
+      <Section eyebrow="Recruit" title="一緒に働く人も募集しています">
+        <CleaningRecruitBand />
+      </Section>
+
+      <Section tone="surface" eyebrow="FAQ" title="よくあるご質問">
         <Faq items={cleaningFaq} />
         <div className="mt-6"><Link href="/cleaning/contact" className="inline-flex items-center gap-1 text-[14px] font-bold text-action">現地確認を依頼する <Icon name="arrow" size={16} /></Link></div>
       </Section>
 
-      <CleaningContactBand title="清掃のご相談・現地確認" lead="現場の写真と、場所・広さ・希望の頻度と時間帯をお知らせください。営業時間内は原則30分以内に一次回答します。" />
+      <CleaningContactBand title="清掃のご相談・お見積り" lead="気になる場所の写真と、場所・希望日をお知らせください。営業時間内は原則30分以内に一次回答し、当日中にお見積りします。お問い合わせは24時間受け付けています。" />
     </div>
   );
 }
