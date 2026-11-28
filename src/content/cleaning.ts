@@ -45,6 +45,8 @@ export const cleaningPhotos = {
   storeBar: P("store-bar-polisher", "バーカウンター前の床をポリッシャーで洗浄するスタッフ", "飲食店の閉店後、床のポリッシャー洗浄"),
   storeFloorAfter: P("store-floor-after", "洗浄後に光沢が戻った飲食店の床", "飲食店の洗浄後の床", false),
   storeFloor: P("store-floor-machine", "飲食店の床を送風機で乾燥させているところ", "ワックス後の乾燥。開店前に仕上げる", false),
+  storeTeam: P("store-handprint-team", "閉店後の飲食店で2名のスタッフが床の洗浄作業をしているところ", "閉店後の飲食店。2名でフロアを洗浄", false),
+  storeHandprintFloor: P("store-handprint-floor-after", "洗浄後に照明が映り込むほど光沢が戻った飲食店の床", "洗浄後のフロア。照明が映り込む仕上がり", false),
   facilityWindow: P("facility-window-floor", "大きな窓のある施設の床を水切りワイパーで仕上げるスタッフ", "商業施設の床洗浄・仕上げ"),
   facilityCorridor: P("facility-corridor-polisher", "施設の通路を2名でポリッシャー洗浄しているところ", "施設の通路をポリッシャーで定期清掃"),
   facilityRestroom: P("facility-restroom-polisher", "施設のトイレ前の床をポリッシャーで洗浄するスタッフ", "トイレ・共用部の床洗浄"),
@@ -387,7 +389,7 @@ export const cleaningSegments: CleaningSegment[] = [
       { title: "完了報告が写真で届く", body: "作業完了時に写真付きで報告。オーナーが店にいなくても、翌朝の状態を前夜のうちに確認できます。" },
       { title: "追加料金を事前に明示", body: "汚れの度合い・深夜帯・駐車場代など、追加が発生しうる条件は見積の段階でお伝えします。" },
     ],
-    photos: [cleaningPhotos.storeBar, cleaningPhotos.storeFloorAfter, cleaningPhotos.storeFloor, cleaningPhotos.facilityWindow, cleaningPhotos.facilityCorridor, cleaningPhotos.facilityRestroom],
+    photos: [cleaningPhotos.storeBar, cleaningPhotos.storeTeam, cleaningPhotos.storeHandprintFloor, cleaningPhotos.storeFloorAfter, cleaningPhotos.storeFloor, cleaningPhotos.facilityWindow, cleaningPhotos.facilityCorridor, cleaningPhotos.facilityRestroom],
     faq: [
       { q: "毎日ではなく週2〜3回でも頼めますか？", a: "はい。毎日・週◯回・月◯回など、店舗の営業状況に合わせて頻度を決められます。まず1回お試しいただくこともできます。" },
       { q: "鍵はどうやって預ければよいですか？", a: "キーボックスの設置、スタッフへの貸与、オーナー立ち会いなど、店舗のご希望に合わせます。鍵の管理方法はご契約前に書面で取り決めます。" },
