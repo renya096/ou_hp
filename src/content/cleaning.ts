@@ -26,10 +26,33 @@ export type PriceRow = {
   price: number;         // 税込・円
   priceSuffix?: string;  // 「〜」など
   second?: number;       // 2台目以降（エアコン）
+  listPrice?: number;    // セット割などの割引前価格（打ち消し表示）
+  offLabel?: string;     // 「10%OFF」など
   time: string;          // 作業時間の目安
   staff?: string;        // 作業人数
 };
 export type PriceTable = { id: string; title: string; lead?: string; rows: PriceRow[]; notes: string[] };
+
+/** 現場写真（public/images/cleaning/）。文字列のままの要素は「撮影予定」のプレースホルダー */
+export type CleaningPhoto = { src: string; alt: string; caption: string; width: number; height: number };
+const P = (file: string, alt: string, caption: string, portrait = true): CleaningPhoto => ({ src: `/images/cleaning/${file}.webp`, alt, caption, width: portrait ? 903 : 1200, height: portrait ? 1200 : 903 });
+
+export const cleaningPhotos = {
+  airconCassette: P("aircon-ceiling-cassette", "天井埋込型エアコンのパネルを外し、内部を分解するスタッフ", "業務用天井埋込型の分解（オフィス）"),
+  airconCover: P("aircon-ceiling-cover", "天井埋込型エアコンの下に洗浄カバーを取り付けた養生の様子", "洗浄前の養生。什器・書類を汚さない"),
+  airconWallCover: P("aircon-wall-cover", "壁掛けエアコンを洗浄カバーで覆う養生作業", "壁掛けエアコンの養生"),
+  airconWallWash: P("aircon-wall-wash", "壁掛けエアコンの内部を高圧洗浄しているところ", "熱交換器・送風ファンの高圧洗浄"),
+  storeBar: P("store-bar-polisher", "バーカウンター前の床をポリッシャーで洗浄するスタッフ", "飲食店の閉店後、床のポリッシャー洗浄"),
+  storeCounter: P("store-counter-after", "洗浄後に光沢が戻った飲食店のカウンターテーブル", "洗浄後のテーブル・カウンター", false),
+  storeFloor: P("store-floor-machine", "飲食店の床を送風機で乾燥させているところ", "ワックス後の乾燥。開店前に仕上げる", false),
+  facilityWindow: P("facility-window-floor", "大きな窓のある施設の床を水切りワイパーで仕上げるスタッフ", "商業施設の床洗浄・仕上げ"),
+  facilityCorridor: P("facility-corridor-polisher", "施設の通路を2名でポリッシャー洗浄しているところ", "施設の通路をポリッシャーで定期清掃"),
+  facilityRestroom: P("facility-restroom-polisher", "施設のトイレ前の床をポリッシャーで洗浄するスタッフ", "トイレ・共用部の床洗浄"),
+  facilityWall: P("facility-wall-mop", "施設の壁面をモップで拭き上げるスタッフ", "壁面・巾木の拭き上げ"),
+  outdoorTruck: P("outdoor-mowing-truck", "空き地で刈払機を使って草刈りをするスタッフと軽トラック", "空き地の草刈り。刈った草は当日回収"),
+  outdoorMowing: P("outdoor-mowing", "刈払機で草を刈るスタッフ", "刈払機での草刈り"),
+  outdoorRaking: P("outdoor-raking", "刈った草を熊手で集めるスタッフ", "刈草の集草・片付け"),
+} as const;
 
 /** エアコンクリーニング（税込） */
 export const airconPrices: PriceTable = {
@@ -60,13 +83,13 @@ export const housePrices: PriceTable = {
     { name: "キッチン", note: "シンク・コンロ・壁面・収納の表面・蛇口", price: 16500, time: "約90分" },
     { name: "レンジフード・換気扇（シロッコファン式）", note: "分解してファン・フィルター・内部を洗浄", price: 15400, time: "約75分" },
     { name: "換気扇（プロペラ式）", price: 8800, time: "約45分" },
-    { name: "浴室（ユニットバス・タイル）", note: "浴槽・壁・床・天井・排水口・鏡・蛇口", price: 12100, time: "約70〜90分" },
+    { name: "浴室（ユニットバス・タイル）", note: "浴槽・壁・床・天井・排水口・鏡・蛇口", price: 18000, time: "約120〜180分" },
     { name: "洗面台", note: "ボウル・鏡・蛇口・収納の表面", price: 6000, time: "約45分" },
     { name: "トイレ", note: "便器・タンク・床・壁・換気口", price: 8000, time: "約60分" },
     { name: "鏡のウロコ取り", note: "浴室・洗面の鏡1枚", price: 3000, priceSuffix: "〜", time: "約30分" },
-    { name: "水まわり3点セット", note: "浴室＋レンジフード＋キッチン（単品合計 44,000円）", price: 40700, time: "約4時間（2名で約2時間）", staff: "1〜2名" },
-    { name: "水まわり4点セット", note: "3点＋トイレ（単品合計 52,000円）", price: 44800, time: "約5時間（2名で約2.5時間）", staff: "1〜2名" },
-    { name: "水まわり5点セット", note: "4点＋洗面台（単品合計 58,000円）", price: 48400, time: "約5.5時間（2名で約3時間）", staff: "1〜2名" },
+    { name: "水まわり3点セット", note: "浴室＋レンジフード＋キッチン", price: 45000, listPrice: 49900, offLabel: "10%OFF", time: "約5時間（2名で約2.5時間）", staff: "1〜2名" },
+    { name: "水まわり4点セット", note: "3点＋トイレ", price: 50000, listPrice: 57900, offLabel: "14%OFF", time: "約6時間（2名で約3時間）", staff: "1〜2名" },
+    { name: "水まわり5点セット", note: "4点＋洗面台", price: 53000, listPrice: 63900, offLabel: "17%OFF", time: "約7時間（2名で約3.5時間）", staff: "1〜2名" },
   ],
   notes: [
     "長期間お手入れされていない場合や、汚れの範囲が広い場合は、写真を拝見したうえで事前に追加の有無をお伝えします。作業後の追加請求はしません",
@@ -228,7 +251,7 @@ export type CleaningSegment = {
   scenes: Array<{ title: string; body: string }>;
   tasks: Array<{ title: string; body: string }>;
   reasons: Array<{ title: string; body: string }>;
-  photos: string[];           // 撮影予定の写真キャプション
+  photos: Array<string | CleaningPhoto>; // 現場写真。文字列は撮影予定のキャプション
   beforeAfter?: boolean;      // Before/After枠を出すか（民泊・屋外）
   faq: Array<{ q: string; a: string }>;
 };
@@ -243,6 +266,7 @@ export const cleaningSegments: CleaningSegment[] = [
     priceFrom: "1台 8,000円〜",
     timeFrom: "30分〜2時間で完了",
     badge: "写真で即見積",
+    image: "/images/cleaning/aircon-ceiling-cassette-card.webp",
     cardText: "壁掛け・お掃除機能付き・業務用（天井埋込型）。分解・高圧洗浄・試運転まで。",
     priceTable: airconPrices,
     h1: "エアコンクリーニング（熊本市・近郊）",
@@ -270,8 +294,7 @@ export const cleaningSegments: CleaningSegment[] = [
       { title: "身元確認済みのスタッフ", body: "警備会社の採用基準（身元確認・誓約書・研修）を通ったスタッフが伺います。ご自宅に入る作業だからこそ、人を確かめています。" },
       { title: "写真で見積・写真で報告", body: "見積は写真で、完了も写真で。立ち会えない方でも、作業前後の状態を確認できます。" },
     ],
-    photos: ["撮影予定：壁掛けエアコンの分解・高圧洗浄（Before：送風ファンのカビ）", "撮影予定：洗浄後の送風ファン（After）", "撮影予定：業務用天井埋込型の2名作業の様子（顔なし）"],
-    beforeAfter: true,
+    photos: [cleaningPhotos.airconCassette, cleaningPhotos.airconWallWash, cleaningPhotos.airconWallCover, cleaningPhotos.airconCover],
     faq: [
       { q: "料金はどうやって決まりますか？", a: "機種（壁掛け・お掃除機能付き・業務用）と台数で決まります。表の金額が税込の総額で、出張費無料エリア内なら追加はありません。エレベーターのない3階以上と、駐車場がない場合の実費のみ加算します。" },
       { q: "作業時間はどのくらいですか？", a: "壁掛けの通常タイプで60〜90分、お掃除機能付きで90〜120分、業務用で90〜150分が目安です。2台以上は台数分かかりますが、2名で伺って短縮することもできます。" },
@@ -295,7 +318,7 @@ export const cleaningSegments: CleaningSegment[] = [
     priceTable: housePrices,
     h1: "ハウスクリーニング（熊本市・近郊）",
     title: "ハウスクリーニング 熊本｜キッチン・換気扇・浴室・洗面台・トイレ｜料金表と作業時間",
-    description: "熊本市・近郊のハウスクリーニング。キッチン16,500円、レンジフード15,400円、浴室12,100円、洗面台6,000円、トイレ8,000円（すべて税込）。水まわりセットでお得に。作業時間の目安も掲載。LINEで写真を送れば当日中にお見積り。",
+    description: "熊本市・近郊のハウスクリーニング。キッチン16,500円、レンジフード15,400円、浴室18,000円、洗面台6,000円、トイレ8,000円（すべて税込）。水まわり3点セット45,000円（10%OFF）など、まとめてお得に。作業時間の目安も掲載。LINEで写真を送れば当日中にお見積り。",
     lead: "キッチン・レンジフード（換気扇）・浴室・洗面台・トイレの、ご家庭ではなかなか落ちない汚れをプロの洗剤と道具で落とします。料金は税込の表どおり、作業時間の目安も載せています。写真をLINEで送っていただければ、当日中にお見積りします。",
     serviceType: "ハウスクリーニング（キッチン・換気扇・浴室・洗面台・トイレ）",
     audience: "熊本市・近郊の一般家庭、引越し・退去前の方、賃貸オーナー・管理会社",
@@ -322,7 +345,7 @@ export const cleaningSegments: CleaningSegment[] = [
     beforeAfter: true,
     faq: [
       { q: "料金はどうやって決まりますか？", a: "メニューごとの定額（税込）です。出張費無料エリア内なら追加はありません。長期間お手入れされていない場合は、写真を拝見した時点で追加の有無を事前にお伝えします。" },
-      { q: "どのくらい時間がかかりますか？", a: "キッチン約90分、レンジフード約75分、浴室約70〜90分、洗面台約45分、トイレ約60分が1名での目安です。セットは2名で伺えば半日程度で終わります。" },
+      { q: "どのくらい時間がかかりますか？", a: "キッチン約90分、レンジフード約75分、浴室約120〜180分、洗面台約45分、トイレ約60分が1名での目安です。セットは2名で伺えば半日程度で終わります。" },
       { q: "写真を送れば本当にすぐ見積もりできますか？", a: "はい。気になる場所の写真を数枚LINEで送っていただければ、当日中に金額と所要時間をお伝えします。" },
       { q: "留守中でも作業できますか？", a: "鍵のお預かりや管理会社立ち会いでの作業も可能です。作業前後の写真を送り、鍵の扱いは事前に書面で取り決めます。" },
       { q: "賃貸の退去前クリーニングもできますか？", a: "はい。水まわりセットでまとめて対応します。管理会社・オーナー様からの定期的なご依頼もお受けしています。" },
@@ -338,6 +361,7 @@ export const cleaningSegments: CleaningSegment[] = [
     priceFrom: "1回 8,800円〜",
     timeFrom: "閉店後60〜90分",
     badge: "深夜・早朝OK",
+    image: "/images/cleaning/store-bar-polisher-card.webp",
     priceTable: storePrices,
     h1: "店舗・飲食店の清掃（熊本市）",
     title: "店舗・飲食店の清掃｜閉店後の深夜対応｜熊本市",
@@ -364,7 +388,7 @@ export const cleaningSegments: CleaningSegment[] = [
       { title: "完了報告が写真で届く", body: "作業完了時に写真付きで報告。オーナーが店にいなくても、翌朝の状態を前夜のうちに確認できます。" },
       { title: "追加料金を事前に明示", body: "汚れの度合い・深夜帯・駐車場代など、追加が発生しうる条件は見積の段階でお伝えします。" },
     ],
-    photos: ["撮影予定：閉店後の飲食店フロア清掃の様子（顔なし）", "撮影予定：床洗浄ワックス作業（ポリッシャー）", "撮影予定：作業完了報告の写真の例（トイレ・カウンター）"],
+    photos: [cleaningPhotos.storeBar, cleaningPhotos.storeCounter, cleaningPhotos.storeFloor, cleaningPhotos.facilityWindow, cleaningPhotos.facilityCorridor, cleaningPhotos.facilityRestroom],
     faq: [
       { q: "毎日ではなく週2〜3回でも頼めますか？", a: "はい。毎日・週◯回・月◯回など、店舗の営業状況に合わせて頻度を決められます。まず1回お試しいただくこともできます。" },
       { q: "鍵はどうやって預ければよいですか？", a: "キーボックスの設置、スタッフへの貸与、オーナー立ち会いなど、店舗のご希望に合わせます。鍵の管理方法はご契約前に書面で取り決めます。" },
@@ -424,6 +448,7 @@ export const cleaningSegments: CleaningSegment[] = [
     priceFrom: "1回から",
     timeFrom: "広さにより半日〜",
     badge: "警備と同時手配",
+    image: "/images/cleaning/outdoor-mowing-truck-card.webp",
     h1: "草刈り・テント設営・イベント前後の清掃（熊本）",
     title: "草刈り・テント設営・イベント清掃｜警備と同時手配｜熊本",
     description: "熊本の空き地・店舗周り・施設外周の草刈り・除草、イベントのテント設営・撤去、会場の設営前清掃と終了後のゴミ回収。雑踏警備・駐車場誘導と同じ窓口で手配できます。",
@@ -448,8 +473,7 @@ export const cleaningSegments: CleaningSegment[] = [
       { title: "早朝・夜間の作業に対応", body: "開場前の早朝設営、終了後の深夜撤去も、24時間稼働の体制で対応します。" },
       { title: "追加料金を事前に明示", body: "刈草の処分量・急斜面・深夜帯・駐車場代など、追加が発生しうる条件は見積の段階でお伝えします。" },
     ],
-    photos: ["撮影予定：草刈り前の空き地（Before）", "撮影予定：草刈り後の空き地（After）", "撮影予定：イベントテント設営の様子（顔なし）"],
-    beforeAfter: true,
+    photos: [cleaningPhotos.outdoorTruck, cleaningPhotos.outdoorMowing, cleaningPhotos.outdoorRaking, "撮影予定：イベントテント設営の様子（顔なし）"],
     faq: [
       { q: "草刈りだけ、1回だけでも頼めますか？", a: "はい。1回からお受けします。広さと草の状態が分かる写真をLINEで送っていただければ、概算をお答えします。" },
       { q: "刈った草の処分も含まれますか？", a: "はい。刈草の回収と処分まで含めてお見積りします。処分量が多い場合は事前にお伝えします。" },

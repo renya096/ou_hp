@@ -4,10 +4,21 @@ import { PageHero, Breadcrumbs, FeatureCard, CardGrid, Steps, Faq, ContactBand }
 import { Icon } from "@/components/ui/Icon";
 import { JsonLd, serviceJsonLd, faqJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { site } from "@/content/site";
-import { cleaningSegments, cleaningFlow, cleaningPricingNote, cleaningHours, yen, type CleaningSegment, type PriceTable as PriceTableData } from "@/content/cleaning";
+import { cleaningSegments, cleaningFlow, cleaningPricingNote, cleaningHours, cleaningPhotos, yen, type CleaningSegment, type CleaningPhoto, type PriceTable as PriceTableData } from "@/content/cleaning";
 
 /** 写真が入るまでの枠。何を撮るかをキャプションに書く。 */
-export function PhotoFrame({ caption, ratio = "aspect-[16/9]" }: { caption: string; ratio?: string }) {
+export function PhotoFrame({ photo, caption, ratio = "aspect-[4/3]", priority = false }: { photo?: CleaningPhoto; caption?: string; ratio?: string; priority?: boolean }) {
+  if (photo) {
+    return (
+      <figure className="overflow-hidden rounded-sm border border-line bg-surface">
+        <div className={`${ratio} overflow-hidden`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} loading={priority ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />
+        </div>
+        <figcaption className="px-3 py-2 text-[12.5px] text-muted">{photo.caption}</figcaption>
+      </figure>
+    );
+  }
   return (
     <figure className="overflow-hidden rounded-sm border border-line">
       <div className={`${ratio} grid place-items-center bg-surface`} aria-hidden="true">
@@ -15,6 +26,33 @@ export function PhotoFrame({ caption, ratio = "aspect-[16/9]" }: { caption: stri
       </div>
       <figcaption className="px-3 py-2 text-[12.5px] text-muted">{caption}</figcaption>
     </figure>
+  );
+}
+
+const asPhoto = (p: string | CleaningPhoto) => (typeof p === "string" ? { caption: p } : { photo: p });
+
+/** トップページ用：現場写真の帯（各ページへの導線を兼ねる） */
+export function CleaningPhotoStrip() {
+  const items: Array<{ photo: CleaningPhoto; href: string; label: string }> = [
+    { photo: cleaningPhotos.airconCassette, href: "/cleaning/aircon", label: "エアコンクリーニング" },
+    { photo: cleaningPhotos.facilityWindow, href: "/cleaning/store", label: "店舗・施設の定期清掃" },
+    { photo: cleaningPhotos.storeBar, href: "/cleaning/store", label: "飲食店の閉店後清掃" },
+    { photo: cleaningPhotos.outdoorTruck, href: "/cleaning/outdoor", label: "草刈り・屋外作業" },
+  ];
+  return (
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {items.map((it) => (
+        <li key={it.photo.src}>
+          <Link href={it.href} className="group block overflow-hidden rounded-sm border border-line bg-surface">
+            <div className="aspect-[4/3] overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={it.photo.src} alt={it.photo.alt} width={it.photo.width} height={it.photo.height} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+            </div>
+            <p className="flex items-center justify-between gap-2 px-3 py-2 text-[13px] font-bold text-heading">{it.label}<Icon name="arrow" size={14} className="shrink-0 text-action transition-transform group-hover:translate-x-0.5" /></p>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -114,7 +152,11 @@ export function PriceTable({ table, compact = false }: { table: PriceTableData; 
             {table.rows.map((r) => (
               <tr key={r.name} className="align-top">
                 <th scope="row" className="px-4 py-3.5 font-bold text-heading">{r.name}{r.note && <span className="mt-0.5 block text-[12.5px] font-normal text-muted">{r.note}</span>}</th>
-                <td className="num whitespace-nowrap px-4 py-3.5 text-right text-[17px] font-bold text-heading">{yen(r.price)}{r.priceSuffix && <span className="text-[12px] font-normal text-muted">{r.priceSuffix}</span>}</td>
+                <td className="num whitespace-nowrap px-4 py-3.5 text-right text-[17px] font-bold text-heading">
+                  {r.listPrice && <span className="mr-2 text-[12.5px] font-normal text-muted line-through">{yen(r.listPrice)}</span>}
+                  {yen(r.price)}{r.priceSuffix && <span className="text-[12px] font-normal text-muted">{r.priceSuffix}</span>}
+                  {r.offLabel && <span className="ml-2 rounded-sm bg-engi px-1.5 py-0.5 align-middle text-[11px] font-bold text-white">{r.offLabel}</span>}
+                </td>
                 {hasSecond && <td className="num whitespace-nowrap px-4 py-3.5 text-right text-[15px] text-ink">{r.second ? yen(r.second) : "—"}</td>}
                 <td className="num whitespace-nowrap px-4 py-3.5 text-ink">{r.time}{r.staff && <span className="ml-1.5 text-[12px] text-muted">{r.staff}</span>}</td>
               </tr>
@@ -129,7 +171,9 @@ export function PriceTable({ table, compact = false }: { table: PriceTableData; 
             <p className="text-[15px] font-bold text-heading">{r.name}</p>
             {r.note && <p className="mt-0.5 text-[12.5px] text-muted">{r.note}</p>}
             <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              {r.listPrice && <span className="num text-[12.5px] text-muted line-through">{yen(r.listPrice)}</span>}
               <span className="num text-[19px] font-bold text-heading">{yen(r.price)}{r.priceSuffix && <span className="text-[12px] font-normal text-muted">{r.priceSuffix}</span>}</span>
+              {r.offLabel && <span className="rounded-sm bg-engi px-1.5 py-0.5 text-[11px] font-bold text-white">{r.offLabel}</span>}
               {r.second && <span className="num text-[12.5px] text-muted">2台目以降 {yen(r.second)}</span>}
             </div>
             <p className="num mt-1 text-[12.5px] text-muted"><Icon name="clock" size={13} className="mr-1 inline-block align-[-2px] text-accent" />{r.time}{r.staff && `・${r.staff}`}</p>
@@ -282,18 +326,18 @@ export function CleaningSegmentPage({ s }: { s: CleaningSegment }) {
         </div>
       </Section>
 
-      <Section eyebrow="Photos" title={s.beforeAfter ? "作業の前後" : "現場の様子"} lead="写真は順次掲載します。">
+      <Section eyebrow="Photos" title={s.beforeAfter ? "作業の前後" : "現場の様子"} lead={s.photos.some((p) => typeof p === "string") ? "写真は順次掲載します。" : "実際の現場で撮影した写真です。お客様の情報が写らないものを掲載しています。"}>
         {s.beforeAfter ? (
           <div className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <div><p className="num mb-2 text-[12px] font-semibold uppercase tracking-wider text-muted">Before</p><PhotoFrame caption={s.photos[0]} /></div>
-              <div><p className="num mb-2 text-[12px] font-semibold uppercase tracking-wider text-accent">After</p><PhotoFrame caption={s.photos[1]} /></div>
+              <div><p className="num mb-2 text-[12px] font-semibold uppercase tracking-wider text-muted">Before</p><PhotoFrame {...asPhoto(s.photos[0])} ratio="aspect-[16/9]" /></div>
+              <div><p className="num mb-2 text-[12px] font-semibold uppercase tracking-wider text-accent">After</p><PhotoFrame {...asPhoto(s.photos[1])} ratio="aspect-[16/9]" /></div>
             </div>
-            {s.photos[2] && <div className="sm:max-w-[50%]"><PhotoFrame caption={s.photos[2]} /></div>}
+            {s.photos[2] && <div className="sm:max-w-[50%]"><PhotoFrame {...asPhoto(s.photos[2])} ratio="aspect-[16/9]" /></div>}
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {s.photos.map((p) => <PhotoFrame key={p} caption={p} />)}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+            {s.photos.map((p, i) => <PhotoFrame key={typeof p === "string" ? p : p.src} {...asPhoto(p)} priority={i === 0} />)}
           </div>
         )}
       </Section>

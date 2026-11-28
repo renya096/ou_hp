@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { JsonLd, serviceJsonLd, faqJsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
 import { site, definitions } from "@/content/site";
 import { cleaningMenus, cleaningStrengths, cleaningFlow, cleaningFaq, airconPrices, housePrices, storePrices } from "@/content/cleaning";
-import { CleaningContactBand, SegmentGroups, PriceTable, CleaningHours, PhotoQuoteBand, CleaningRecruitBand } from "./_parts";
+import { CleaningContactBand, SegmentGroups, PriceTable, CleaningHours, PhotoQuoteBand, CleaningRecruitBand, CleaningPhotoStrip } from "./_parts";
 
 const path = "/cleaning";
 const title = "OUクリーンサービス｜エアコン・ハウスクリーニング・店舗清掃｜熊本市";
@@ -89,6 +89,7 @@ export default function CleaningPage() {
         <CardGrid cols={3}>
           {cleaningStrengths.map((s) => <FeatureCard key={s.title} icon={s.icon} title={s.title} body={s.body} />)}
         </CardGrid>
+        <div className="mt-8"><CleaningPhotoStrip /></div>
         <div className="mt-6 flex flex-wrap gap-2">
           <Chip><Icon name="users" size={14} className="text-accent" />警備員 <span className="num font-semibold">{site.stats.guards}</span>名・清掃スタッフ 約<span className="num font-semibold">{site.stats.cleaningStaff}</span>名（{site.stats.asOf}）</Chip>
           <Chip><Icon name="clock" size={14} className="text-accent" />24時間稼働の勤務体制</Chip>
