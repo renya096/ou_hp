@@ -58,7 +58,7 @@ export function Button({
   href?: string; children: ReactNode; variant?: ButtonVariant; size?: "sm" | "md" | "lg"; className?: string; external?: boolean;
 } & Omit<ComponentProps<"a">, "href"> & Omit<ComponentProps<"button">, "type">) {
   const sizeClass = size === "lg" ? "min-h-[52px] px-7 text-[16px]" : size === "sm" ? "min-h-[40px] px-4 text-[14px]" : "min-h-[46px] px-6 text-[15px]";
-  const base = cx("inline-flex items-center justify-center gap-2 rounded-full font-bold transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px motion-reduce:hover:translate-y-0", sizeClass, variantClass[variant], className);
+  const base = cx("inline-flex items-center justify-center gap-2 rounded-full text-center font-bold transition-[background-color,border-color,transform] duration-200 hover:-translate-y-px motion-reduce:hover:translate-y-0", sizeClass, variantClass[variant], className);
   if (href) {
     if (external || href.startsWith("http") || href.startsWith("tel:") || href.startsWith("mailto:")) {
       return <a href={href} className={base} target={href.startsWith("http") ? "_blank" : undefined} rel={href.startsWith("http") ? "noopener noreferrer" : undefined} {...(rest as ComponentProps<"a">)}>{children}</a>;

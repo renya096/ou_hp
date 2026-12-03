@@ -14,7 +14,7 @@ import { cx } from "./primitives";
  */
 type Candidate = { address1: string; address2: string; address3: string };
 
-const inputClass = "w-full rounded-sm border border-line bg-bg px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted/70 focus:border-action focus:outline-none focus:ring-2 focus:ring-action/30";
+const inputClass = "h-[46px] w-full rounded-sm border border-line bg-bg px-3.5 py-2.5 text-[15px] leading-[1.5] text-ink placeholder:text-muted/70 focus:border-action focus:outline-none focus:ring-2 focus:ring-action/30";
 
 export function AddressField({ name, label, mode = "full", hint, placeholder, autoComplete }: { name: string; label: string; mode?: "full" | "site"; hint?: string; placeholder?: string; autoComplete?: "street-address" | "off" }) {
   const uid = useId();
@@ -63,13 +63,13 @@ export function AddressField({ name, label, mode = "full", hint, placeholder, au
   const zipRequired = mode === "full" || !undecided;
 
   return (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <p className="text-[13.5px] font-semibold text-ink">
         {label}
-        <span className="num ml-1.5 rounded-sm bg-engi px-1.5 py-0.5 text-[10.5px] font-bold text-white">必須</span>
+        <span className="num ml-1.5 inline-block rounded-sm bg-engi px-1.5 py-0.5 text-[10.5px] font-bold leading-[1.3] text-white">必須</span>
       </p>
-      <div className="grid gap-2 sm:grid-cols-[180px_1fr]">
-        <div className="grid gap-1">
+      <div className="grid gap-2 sm:grid-cols-[180px_1fr] sm:items-start">
+        <div className="grid content-start gap-1">
           <label htmlFor={zipId} className="text-[12px] text-muted">郵便番号{!zipRequired && "（任意）"}</label>
           <input
             id={zipId}
@@ -92,7 +92,7 @@ export function AddressField({ name, label, mode = "full", hint, placeholder, au
             {status === "idle" && zip.length < 8 && "7桁で住所が入ります"}
           </p>
         </div>
-        <div className="grid gap-1">
+        <div className="grid content-start gap-1">
           <label htmlFor={addrId} className="text-[12px] text-muted">住所{requireBanchi ? "（番地まで）" : undecided ? "（市区町村まで）" : "（番地まで。未確定なら市区町村まで）"}</label>
           <input
             ref={addressRef}

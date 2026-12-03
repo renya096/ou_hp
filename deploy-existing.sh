@@ -7,10 +7,8 @@
 # 流れ
 #   1) npm install
 #   2) 現行サイトが接続されている GitHub リポジトリを origin に設定
-#   3) まず「renewal」ブランチに push → Vercel がプレビューURLを自動発行（本番はまだ変わらない）
-#   4) プレビューを確認したら、本番反映は次のどちらか
-#        a. GitHub で renewal → main の Pull Request を作ってマージ（履歴が残る。推奨）
-#        b. このスクリプトを  PROD=1 ./deploy-existing.sh <URL>  で再実行（main を新サイトで置き換えて push）
+#   3) まず「preview」ブランチに push → Vercel がプレビューURLを自動発行（本番はまだ変わらない）
+#   4) プレビューを確認したら  PROD=1 ./deploy-existing.sh  で本番（renewal ブランチ＝Vercel の本番）に push
 #   ※ 旧サイト（v0製）のコードは丸ごと置き換わります。Git の履歴には残るので戻せます。
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -39,17 +37,21 @@ else
   git remote add origin "$REPO_URL"
 fi
 
+# Vercel の本番ブランチは「renewal」（Settings → Environments → Production の Branch Tracking。変更不可のためこのまま運用）
+# - 本番：renewal に push（＝自動で www.ou-keibi.com に反映）。履歴用に main にも同じ内容を push
+# - プレビュー：preview ブランチに push → https://ouhp-git-preview-renyauchimura-5223s-projects.vercel.app
 if [ "${PROD:-0}" = "1" ]; then
-  echo "== 3/3 本番反映：main を新サイトで置き換えて push（Vercel が本番デプロイ）"
+  echo "== 3/3 本番反映：renewal（Vercel の本番ブランチ）と main に push"
   git branch -M main
   git push -u origin main --force-with-lease || git push -u origin main --force
-  echo "push 完了。Vercel の Deployments で本番ビルドの成功を確認してください。"
+  git push origin main:renewal --force
+  echo "push 完了。1〜2分で www.ou-keibi.com に反映されます（Vercel の Deployments で Production / Ready を確認）。"
 else
-  echo "== 3/3 プレビュー：renewal ブランチに push（Vercel がプレビューURLを発行）"
-  git branch -M renewal
-  git push -u origin renewal --force
-  echo "push 完了。Vercel の Deployments に出るプレビューURLで PC/スマホを確認してください。"
-  echo "問題なければ GitHub で renewal → main の PR をマージ、または  PROD=1 ./deploy-existing.sh $REPO_URL"
+  echo "== 3/3 プレビュー：preview ブランチに push（本番は変わらない）"
+  git branch -M main
+  git push origin main:preview --force
+  echo "push 完了。プレビュー: https://ouhp-git-preview-renyauchimura-5223s-projects.vercel.app"
+  echo "問題なければ  PROD=1 ./deploy-existing.sh"
 fi
 
 cat <<'EOS'

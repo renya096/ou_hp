@@ -2,14 +2,15 @@ import type { ComponentProps, ReactNode } from "react";
 import { cx } from "./primitives";
 
 /** フォーム部品。全フォームで同じ見た目にする。 */
-const fieldClass = "w-full rounded-sm border border-line bg-bg px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted/70 focus:border-action focus:outline-none focus:ring-2 focus:ring-action/30";
+const fieldClass = "w-full rounded-sm border border-line bg-bg px-3.5 py-2.5 text-[15px] leading-[1.5] text-ink placeholder:text-muted/70 focus:border-action focus:outline-none focus:ring-2 focus:ring-action/30";
+const controlHeight = "h-[46px]";
 
 export function Field({ label, name, required, hint, children, className = "" }: { label: string; name: string; required?: boolean; hint?: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cx("grid gap-1.5", className)}>
+    <div className={cx("grid content-start gap-1.5", className)}>
       <label htmlFor={name} className="text-[13.5px] font-semibold text-ink">
         {label}
-        {required ? <span className="num ml-1.5 rounded-sm bg-engi px-1.5 py-0.5 text-[10.5px] font-bold text-white">必須</span> : <span className="ml-1.5 text-[11.5px] font-normal text-muted">任意</span>}
+        {required ? <span className="num ml-1.5 inline-block rounded-sm bg-engi px-1.5 py-0.5 text-[10.5px] font-bold leading-[1.3] text-white">必須</span> : <span className="num ml-1.5 inline-block rounded-sm border border-line px-1.5 py-0.5 text-[10.5px] font-normal leading-[1.3] text-muted">任意</span>}
       </label>
       {children}
       {hint && <p className="text-[12.5px] text-muted">{hint}</p>}
@@ -18,14 +19,14 @@ export function Field({ label, name, required, hint, children, className = "" }:
 }
 
 export function Input(props: ComponentProps<"input">) {
-  return <input {...props} id={props.id ?? props.name} className={cx(fieldClass, props.className)} />;
+  return <input {...props} id={props.id ?? props.name} className={cx(fieldClass, props.type === "file" ? "" : controlHeight, props.className)} />;
 }
 export function Textarea(props: ComponentProps<"textarea">) {
   return <textarea {...props} id={props.id ?? props.name} className={cx(fieldClass, "min-h-[120px]", props.className)} />;
 }
 export function Select({ options, placeholder, ...props }: ComponentProps<"select"> & { options: string[]; placeholder?: string }) {
   return (
-    <select {...props} id={props.id ?? props.name} className={cx(fieldClass, props.className)} defaultValue={props.defaultValue ?? ""}>
+    <select {...props} id={props.id ?? props.name} className={cx(fieldClass, controlHeight, props.className)} defaultValue={props.defaultValue ?? ""}>
       {placeholder && <option value="" disabled>{placeholder}</option>}
       {options.map((o) => <option key={o} value={o}>{o}</option>)}
     </select>

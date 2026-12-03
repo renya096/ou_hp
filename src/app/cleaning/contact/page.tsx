@@ -105,7 +105,7 @@ export default function CleaningContactPage() {
             </Note>
             <div className="grid gap-3 sm:flex sm:items-center sm:justify-between">
               <p className="text-[13px] text-muted">送信後、担当からご連絡します。営業時間内は原則30分以内に一次回答します。</p>
-              <Button size="lg"><Icon name="doc" size={20} />この内容で現地確認を依頼する</Button>
+              <Button size="lg" className="w-full whitespace-nowrap sm:w-auto sm:shrink-0"><Icon name="doc" size={20} />この内容で依頼する</Button>
             </div>
             </InquiryGate>
           </form>

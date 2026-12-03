@@ -97,7 +97,7 @@ export default function RecruitEntryPage() {
             </Note>
             <div className="grid gap-3 sm:flex sm:items-center sm:justify-between">
               <p className="text-[13px] text-muted">送信後、2営業日以内にLINEまたは電話でご連絡します。</p>
-              <Button size="lg"><Icon name="doc" size={20} />この内容で応募する</Button>
+              <Button size="lg" className="w-full whitespace-nowrap sm:w-auto sm:shrink-0"><Icon name="doc" size={20} />この内容で応募する</Button>
             </div>
           </form>
 
