@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Section, Button, Note } from "@/components/ui/primitives";
 import { PageHero, Breadcrumbs } from "@/components/ui/blocks";
 import { Field, Input, Textarea, ChoiceGroup, Honeypot, FormSection } from "@/components/ui/form";
+import { AddressField } from "@/components/ui/AddressField";
 import { InquiryGate } from "@/components/ui/InquiryGate";
 import { Icon } from "@/components/ui/Icon";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
@@ -45,7 +46,7 @@ export default function ContactPage() {
           <form action={sendInquiry} data-hide-sticky className="grid gap-6">
             <input type="hidden" name="kind" value="guard" />
             <Honeypot />
-            <InquiryGate recruitHref="/recruit">
+            <InquiryGate recruitHref="/recruit" variant="guard">
 
             <FormSection step="01" title="案件について">
               <Field label="警備の種類" name="service" required>
@@ -54,9 +55,7 @@ export default function ContactPage() {
               <Field label="現場の種別" name="siteType">
                 <ChoiceGroup name="siteType" options={["建築", "土木・道路", "電気・ガス・通信", "イベント", "商業施設", "学校・地域", "その他"]} columns={3} />
               </Field>
-              <Field label="現場の所在地" name="location" required hint="市区町村まででも構いません。分かれば住所も">
-                <Input name="location" required placeholder="例：熊本市東区 ◯◯町" />
-              </Field>
+              <AddressField name="location" label="現場の所在地" mode="site" hint="工事前で住所が決まっていない場合は「未確定」を選び、市区町村までご入力ください" autoComplete="off" />
               <Field label="期間" name="period" required>
                 <ChoiceGroup name="period" options={["日程を入力する", "1日のみ", "未定（相談したい）"]} columns={3} />
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -93,6 +92,7 @@ export default function ContactPage() {
                   <Input name="department" placeholder="例：工事部 山田" autoComplete="off" />
                 </Field>
               </div>
+              <AddressField name="companyAddress" label="会社所在地" mode="full" hint="契約前書面・見積書の宛先になります" />
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field label="電話番号" name="phone" required>
                   <Input name="phone" type="tel" required autoComplete="tel" inputMode="tel" />

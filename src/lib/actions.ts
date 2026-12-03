@@ -27,7 +27,7 @@ export async function sendInquiry(formData: FormData) {
   // 入口で「営業・提案」を選んだ送信は受け付けない（メールも送らない）
   if (formData.get("purpose") === "sales") redirect("/contact/declined");
 
-  const screening = screenForSales(formData);
+  const screening = screenForSales(formData, kind);
 
   const lines: string[] = [];
   for (const [key, value] of formData.entries()) {
@@ -52,18 +52,20 @@ export async function sendInquiry(formData: FormData) {
     const { Resend } = await import("resend");
     const resend = new Resend(apiKey);
     const replyTo = (formData.get("email") as string) || undefined;
-    const { error } = await resend.emails.send({ from, to: [dest.to], subject, text: body, replyTo: replyTo && /.+@.+\..+/.test(replyTo) ? replyTo : undefined });
-    if (error) console.error("[inquiry] send failed", error);
+    const { data, error } = await resend.emails.send({ from, to: [dest.to], subject, text: body, replyTo: replyTo && /.+@.+\..+/.test(replyTo) ? replyTo : undefined });
+    if (error) console.error(`[inquiry] send failed kind=${kind} to=${dest.to}`, error);
+    else console.log(`[inquiry] sent kind=${kind} to=${dest.to} id=${data?.id ?? "?"}${screening.suspicious ? " flagged" : ""}`);
   } else {
-    console.log("[inquiry] (mail not configured)\n" + body);
+    console.error("[inquiry] mail not configured (RESEND_API_KEY / MAIL_FROM が未設定)\n" + body);
   }
   redirect(dest.thanks);
 }
 
-const PURPOSE_LABEL: Record<string, string> = { new: "警備のご依頼・お見積り（新規）", existing: "既存のお取引・進行中の案件", recruit: "採用について", sales: "営業・提案" };
+const PURPOSE_LABEL: Record<string, string> = { new: "新規のご依頼・お見積り", existing: "既存のお取引・進行中の案件", recruit: "採用について", sales: "営業・提案" };
 
 const labels: Record<string, string> = {
   purpose: "ご用件",
+  locationZip: "現場の郵便番号", locationStatus: "現場住所の確定状況", companyAddress: "会社所在地", companyAddressZip: "会社の郵便番号",
   service: "警備の種類", siteType: "現場の種別", location: "現場所在地", period: "期間", startDate: "開始日", endDate: "終了日", timeBand: "時間帯",
   headcount: "必要人数", certified: "有資格者の配置", deadline: "希望回答期限", company: "会社名", department: "部署・ご担当者", name: "お名前",
   phone: "電話", email: "メール", contactMethod: "希望連絡手段", message: "備考", caseType: "案件種別", date: "希望日程", place: "場所",
@@ -88,7 +90,10 @@ const SALES_WORDS = [
   "責任者様", "ご担当者様", "決裁者", "社長様", "代表者様",
 ];
 
-function screenForSales(formData: FormData): { suspicious: boolean; reasons: string[] } {
+/** 入口の「ご用件」を置いているフォーム（警備・清掃）。それ以外のフォームは purpose を送らないので、未選択を疑いの理由にしない */
+const GATED_KINDS: InquiryKind[] = ["guard", "cleaning"];
+
+function screenForSales(formData: FormData, kind: InquiryKind): { suspicious: boolean; reasons: string[] } {
   const text = ["message", "company", "department", "name", "situation", "current", "experience", "location"]
     .map((k) => (formData.get(k) as string) || "")
     .join("\n");
@@ -100,9 +105,10 @@ function screenForSales(formData: FormData): { suspicious: boolean; reasons: str
   const hasJapanese = /[\u3040-\u30ff\u4e00-\u9fff]/.test(text);
   if (text.trim().length > 40 && !hasJapanese) reasons.push("日本語を含まない本文");
   // 画面を経由せずに直接送ってくる自動送信は「ご用件」が付かない
-  if (!formData.get("purpose")) reasons.push("用件未選択（フォーム画面を経由しない送信）");
+  if (GATED_KINDS.includes(kind) && !formData.get("purpose")) reasons.push("用件未選択（フォーム画面を経由しない送信）");
+  // 採用応募は個人のフリーメールが普通なので、この判定は使わない
   const email = ((formData.get("email") as string) || "").toLowerCase();
-  if (/@(gmail|yahoo|hotmail|outlook|icloud)\./.test(email) && hits.length >= 1) reasons.push("フリーメール＋売り込み語");
+  if (kind !== "recruit" && /@(gmail|yahoo|hotmail|outlook|icloud)\./.test(email) && hits.length >= 1) reasons.push("フリーメール＋売り込み語");
   // 2点以上、または売り込み語が多数で疑いとする
   const suspicious = reasons.length >= 2 || hits.length >= 4;
   return { suspicious, reasons };

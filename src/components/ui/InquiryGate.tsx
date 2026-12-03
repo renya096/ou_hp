@@ -9,17 +9,28 @@ import { site } from "@/content/site";
  * - 選択値は hidden の purpose としてサーバーにも送る（サーバー側でも判定）
  * - 営業を選んだ人には、受け付けない旨と唯一の窓口（郵送）を案内する
  */
-const PURPOSES = [
-  { value: "new", label: "警備のご依頼・お見積り（新規）", sub: "工事・イベント・施設などの警備" },
-  { value: "existing", label: "既存のお取引・進行中の案件", sub: "配置の変更、追加、請求などのご連絡" },
-  { value: "recruit", label: "採用・求人について", sub: "応募・見学・条件の質問" },
-  { value: "sales", label: "商品・サービスのご提案（営業）", sub: "広告、システム、人材、代理店など" },
-] as const;
+const PURPOSES_BY_VARIANT = {
+  guard: [
+    { value: "new", label: "警備のご依頼・お見積り（新規）", sub: "工事・イベント・施設などの警備" },
+    { value: "existing", label: "既存のお取引・進行中の案件", sub: "配置の変更、追加、請求などのご連絡" },
+    { value: "recruit", label: "採用・求人について", sub: "応募・見学・条件の質問" },
+    { value: "sales", label: "商品・サービスのご提案（営業）", sub: "広告、システム、人材、代理店など" },
+  ],
+  cleaning: [
+    { value: "new", label: "清掃のご依頼・お見積り（新規）", sub: "エアコン・ハウスクリーニング、店舗・施設・民泊の清掃" },
+    { value: "existing", label: "ご利用中のお客様・進行中のご依頼", sub: "日程の変更、追加、請求などのご連絡" },
+    { value: "recruit", label: "採用・求人について", sub: "応募・見学・条件の質問" },
+    { value: "sales", label: "商品・サービスのご提案（営業）", sub: "広告、システム、人材、代理店など" },
+  ],
+} as const;
 
-type Purpose = (typeof PURPOSES)[number]["value"];
+type Variant = keyof typeof PURPOSES_BY_VARIANT;
+type Purpose = (typeof PURPOSES_BY_VARIANT)[Variant][number]["value"];
 
-export function InquiryGate({ children, recruitHref = "/recruit" }: { children: ReactNode; recruitHref?: string }) {
+export function InquiryGate({ children, recruitHref = "/recruit", variant = "guard" }: { children: ReactNode; recruitHref?: string; variant?: Variant }) {
   const [purpose, setPurpose] = useState<Purpose | "">("");
+  const PURPOSES = PURPOSES_BY_VARIANT[variant];
+  const existingWhat = variant === "cleaning" ? "日程の変更・追加" : "配置の変更・追加";
 
   return (
     <>
@@ -39,7 +50,7 @@ export function InquiryGate({ children, recruitHref = "/recruit" }: { children: 
         <div className="rounded-sm border border-line bg-bg p-5 sm:p-6" role="status">
           <p className="text-[16px] font-bold text-heading">商品・サービスのご提案は、このフォームでは受け付けていません</p>
           <p className="mt-2 text-[14.5px] leading-[1.9] text-ink">
-            お問い合わせフォームと代表電話は、警備のご依頼・採用のご連絡専用です。ご提案は郵送でのみお受けし、必要と判断した場合に限りこちらからご連絡します。フォーム・電話・メールでのご提案には返信いたしませんので、ご了承ください。
+            お問い合わせフォームと代表電話は、警備・清掃のご依頼と採用のご連絡専用です。ご提案は郵送でのみお受けし、必要と判断した場合に限りこちらからご連絡します。フォーム・電話・メールでのご提案には返信いたしませんので、ご了承ください。
           </p>
           <p className="num mt-3 text-[14px] text-ink">郵送先：{site.address.full}　{site.name} 宛</p>
         </div>
@@ -56,7 +67,7 @@ export function InquiryGate({ children, recruitHref = "/recruit" }: { children: 
       {purpose === "existing" && (
         <div className="rounded-sm border border-line bg-bg p-5 sm:p-6" role="status">
           <p className="text-[15px] font-bold text-heading">お取引中の案件は、お電話・LINEが早く届きます</p>
-          <p className="mt-1 text-[14px] leading-[1.9] text-ink">配置の変更・追加は <a href={`tel:${site.tel.replace(/-/g, "")}`} className="num font-bold underline underline-offset-4">{site.tel}</a>（24時間）か法人LINEへ。フォームからでも構いません（下に続きます）。</p>
+          <p className="mt-1 text-[14px] leading-[1.9] text-ink">{existingWhat}は <a href={`tel:${site.tel.replace(/-/g, "")}`} className="num font-bold underline underline-offset-4">{site.tel}</a>（24時間）か法人LINEへ。フォームからでも構いません（下に続きます）。</p>
         </div>
       )}
 

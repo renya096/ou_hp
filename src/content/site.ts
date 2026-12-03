@@ -99,7 +99,7 @@ export const site = {
 export const nav = [
   { href: "/services", label: "警備サービス" },
   { href: "/protection", label: "身辺警護" },
-  { href: "/cleaning", label: "クリーンサービス" },
+  { href: "/cleaning", label: "清掃サービス" },
   { href: "/company", label: "会社案内" },
   { href: "/column", label: "コラム" },
   { href: "/recruit", label: "採用情報" },

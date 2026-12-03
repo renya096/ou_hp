@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Section, Button, Note } from "@/components/ui/primitives";
 import { PageHero, Breadcrumbs } from "@/components/ui/blocks";
 import { Field, Input, Textarea, Select, ChoiceGroup, Honeypot, FormSection } from "@/components/ui/form";
+import { AddressField } from "@/components/ui/AddressField";
 import { InquiryGate } from "@/components/ui/InquiryGate";
 import { Icon } from "@/components/ui/Icon";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/jsonld";
@@ -44,20 +45,16 @@ export default function CleaningContactPage() {
           <form action={sendInquiry} data-hide-sticky className="grid gap-6">
             <input type="hidden" name="kind" value="cleaning" />
             <Honeypot />
-            <InquiryGate recruitHref="/recruit/cleaning">
+            <InquiryGate recruitHref="/recruit/cleaning" variant="cleaning">
 
             <FormSection step="01" title="清掃の内容">
               <Field label="対象" name="target" required>
                 <ChoiceGroup name="target" options={["エアコンクリーニング", "ハウスクリーニング（ご家庭）", "店舗・飲食店", "商業施設・オフィス", "民泊・ゲストハウス", "屋外・草刈り・テント", "その他"]} columns={2} />
               </Field>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="業種" name="industry" hint="例：居酒屋、美容室、不動産管理">
-                  <Input name="industry" placeholder="例：居酒屋" autoComplete="off" />
-                </Field>
-                <Field label="現場の所在地" name="location" required hint="市区町村まででも構いません">
-                  <Input name="location" required placeholder="例：熊本市中央区" />
-                </Field>
-              </div>
+              <Field label="業種" name="industry" hint="例：居酒屋、美容室、不動産管理。ご家庭の場合は空欄で構いません">
+                <Input name="industry" placeholder="例：居酒屋" autoComplete="off" />
+              </Field>
+              <AddressField name="location" label="清掃する場所の住所" mode="full" hint="出張費無料エリアの判定と当日の訪問に使います。集合住宅は部屋番号まで" autoComplete="off" />
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field label="広さの目安" name="size" hint="坪・㎡・部屋数など、分かる範囲で">
                   <Input name="size" placeholder="例：30坪、2LDK、100㎡" />
